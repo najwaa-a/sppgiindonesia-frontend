@@ -12,8 +12,10 @@ import {
   Package
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/useAuth';
 
 export default function Overview() {
+  const { user } = useAuth();
   const [stats, setStats] = useState({
     totalSell: 0,
     totalPurchase: 0,
@@ -87,16 +89,16 @@ export default function Overview() {
     year: 'numeric'
   }) : '-';
 
-  if (loading) return <LoadingSkeleton message="Memuat metrik dashboard AdminLTE dari Supabase..." />;
+  if (loading) return <LoadingSkeleton message="Memuat ringkasan penjualan..." />;
   if (error) return <ErrorAlert message={error} onRetry={loadDashboardData} />;
 
   return (
     <div className="space-y-5">
-      <section className="bg-white border-b border-slate-200 -mt-4 sm:-mt-6 -mx-4 sm:-mx-6 px-6 py-4 mb-5 shadow-xs">
+      <section className="dashboard-title-band bg-white border-b border-slate-200 -mt-4 sm:-mt-6 -mx-4 sm:-mx-6 px-6 py-4 mb-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h1 className="text-xl sm:text-2xl font-normal text-slate-800">
-              Selamat Datang <span className="font-semibold text-slate-900">Admin</span>,
+              Selamat Datang <span className="font-semibold text-white">{user?.name}</span>,
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
               <span className="font-bold text-slate-700">ID Bisnis:</span> BID-000001 &bull; Dapur Pusat Makan Bergizi Gratis

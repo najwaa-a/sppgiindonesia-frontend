@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/useAuth';
 import {
-  ArrowRight, ShieldCheck, Heart, Utensils, Users,
+  ArrowRight, LogIn, ShieldCheck, Heart, Utensils, Users,
   Clock3, Handshake, Award, CheckCircle2, Soup
 } from 'lucide-react';
 import { supabase } from '../../services/supabase';
@@ -15,6 +16,7 @@ function getMenuName(item) {
 }
 
 export default function Home() {
+  const { user } = useAuth();
   const [popularMenus, setPopularMenus] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -37,7 +39,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="public-page">
+    <div className="public-page home-page">
       <header className="public-header">
         <Link to="/" className="brand">
           <span className="brand-icon"><Utensils size={20} /></span>
@@ -47,60 +49,63 @@ export default function Home() {
           <Link className="active" to="/">Beranda</Link>
           <Link to="/menu">Katalog Menu</Link>
         </nav>
-        <Link to="/menu" className="back-home">Lihat Katalog Menu <ArrowRight size={14} /></Link>
+        <Link to={user ? '/dashboard' : '/login'} className="back-home">
+          {user ? 'Dashboard' : 'Masuk'}
+          {user ? <ArrowRight size={14} /> : <LogIn size={14} />}
+        </Link>
       </header>
 
       <main>
         <section className="home-hero">
           <div className="hero-copy">
-            <div className="eyebrow hero-eyebrow"><Heart size={13} /> PROGRAM STRATEGIS NASIONAL PEMENUHAN NUTRISI ANAK BANGSA</div>
-            <h1>Satu Komitmen untuk Makan Bergizi Gratis Berkualitas</h1>
-            <p>Menghadirkan sajian pangan bergizi seimbang, higienis, dan tersertifikasi dari Satuan Pelayanan Pemenuhan Gizi untuk menyongsong Generasi Emas Indonesia yang sehat dan cerdas.</p>
+            <div className="eyebrow hero-eyebrow"><Heart size={13} /> PROGRAM MAKAN BERGIZI GRATIS</div>
+            <h1>Menu harian untuk layanan makan bergizi</h1>
+            <p>Lihat pilihan menu, bahan, dan informasi gizi yang tersedia dari Satuan Pelayanan Pemenuhan Gizi.</p>
             <div className="hero-actions">
               <Link to="/menu" className="primary-button"><Utensils size={15} /> Lihat Katalog Menu <ArrowRight size={15} /></Link>
-              <a href="#profil-dapur" className="secondary-button">Profil Dapur Gizi</a>
+              <a href="#profil-dapur" className="secondary-button">Tentang layanan</a>
             </div>
-            <div className="hero-trust"><span>Sehat & Lezat</span><b>•</b><span>100% Higienis</span><b>•</b><span>Tepat Waktu</span></div>
+            <div className="hero-trust"><span>Pilihan menu</span><b>•</b><span>Info gizi</span><b>•</b><span>Info layanan</span></div>
           </div>
           <div className="hero-visual">
             <div className="hero-photo"><img src={heroImage} alt="Contoh sajian makanan bergizi seimbang" /></div>
-            <div className="hero-photo-caption"><span className="caption-icon"><ShieldCheck size={18} /></span><div><strong>Standar Gizi BGN Terpenuhi</strong><small>Menu bergizi, higienis, dan aman dikonsumsi</small></div><span className="caption-status">HIGIENIS</span></div>
+            <div className="hero-photo-caption"><span className="caption-icon"><ShieldCheck size={18} /></span><div><strong>Informasi layanan SPPG</strong><small>Menu dan keterangan layanan dalam satu tempat</small></div><span className="caption-status">SPPG</span></div>
           </div>
           <div className="hero-benefits">
-            <article><span className="benefit-icon gold"><ShieldCheck /></span><h3>100% Higienis & Halal</h3><p>Standarisasi proses masak dan distribusi makanan yang berkualitas.</p></article>
-            <article><span className="benefit-icon cyan"><Utensils /></span><h3>Gizi Terukur Sesuai AKG</h3><p>Porsi, protein, vitamin, dan mineral dirancang untuk anak dan pelajar.</p></article>
-            <article><span className="benefit-icon orange"><Handshake /></span><h3>Bahan Segar Petani Lokal</h3><p>Menyerap hasil panen petani, peternak, dan produsen UMKM lokal.</p></article>
-            <article><span className="benefit-icon blue"><Clock3 /></span><h3>Distribusi Tepat Waktu</h3><p>Makanan tiba di sekolah dalam kondisi segar sesuai jadwal.</p></article>
+            <article><span className="benefit-icon gold"><ShieldCheck /></span><h3>Pilihan menu</h3><p>Lihat hidangan yang tersedia di katalog.</p></article>
+            <article><span className="benefit-icon cyan"><Utensils /></span><h3>Informasi gizi</h3><p>Keterangan gizi ditampilkan jika tersedia.</p></article>
+            <article><span className="benefit-icon orange"><Handshake /></span><h3>Bahan pangan</h3><p>Kenali bahan yang digunakan pada setiap menu.</p></article>
+            <article><span className="benefit-icon blue"><Clock3 /></span><h3>Informasi layanan</h3><p>Temukan keterangan layanan dari SPPG.</p></article>
           </div>
         </section>
 
         <section className="profile-section home-profile" id="profil-dapur">
           <div className="section-heading">
-            <div className="eyebrow">SATUAN PELAYANAN DAPUR MBG (SPPG)</div>
-            <h2>Pelayanan Gizi Terstandarisasi & Profesional</h2>
-            <p>Dapur MBG beroperasi layaknya fasilitas produksi pangan modern dengan protokol sanitasi ketat, jalur masak terlatih, dan formulasi menu berbasis sains nutrisi.</p>
+            <div className="eyebrow">SATUAN PELAYANAN PEMENUHAN GIZI</div>
+            <h2>Tentang layanan SPPG</h2>
+            <p>Informasi menu dan layanan yang tersedia dapat berbeda di setiap satuan. Rincian pada halaman ini mengikuti data yang tercantum di katalog.</p>
           </div>
           <div className="profile-cards">
-            <article><span className="profile-icon purple"><ShieldCheck /></span><h3>Sanitasi & Higienitas Dapur</h3><p>Setiap sudut dapur menerapkan zonasi ketat demi bahan mentah, pengolahan, pemorsian, dan sterilisasi wadah stainless untuk menjaga keamanan siswa.</p><small><CheckCircle2 size={12} /> SOP & Standar Kebersihan Harian</small></article>
-            <article><span className="profile-icon yellow"><Award /></span><h3>Formulasi Ahli Gizi BGN</h3><p>Menu dikurasi langsung oleh tenaga nutrisionis bersertifikat untuk memenuhi kebutuhan gizi harian anak Indonesia.</p><small><CheckCircle2 size={12} /> Rotasi Menu Beragam Setiap Hari</small></article>
-            <article><span className="profile-icon green"><Users /></span><h3>Kemitraan Petani Lokal</h3><p>Mendorong perputaran ekonomi masyarakat dengan memberdayakan bahan pangan segar harian langsung dari kelompok tani dan koperasi setempat.</p><small><CheckCircle2 size={12} /> Rantai Pasok Cepat & Bahan Segar</small></article>
+            <article><span className="profile-icon purple"><ShieldCheck /></span><h3>Pengelolaan dapur</h3><p>Setiap dapur memiliki proses kerja dan ketentuan kebersihan yang perlu dijalankan dalam penyiapan makanan.</p><small><CheckCircle2 size={12} /> Ikuti informasi dari SPPG setempat</small></article>
+            <article><span className="profile-icon yellow"><Award /></span><h3>Perencanaan menu</h3><p>Menu disusun dengan mempertimbangkan kebutuhan penerima manfaat. Keterangan gizi mengikuti data yang tersedia.</p><small><CheckCircle2 size={12} /> Rincian menu di katalog</small></article>
+            <article><span className="profile-icon green"><Users /></span><h3>Bahan pangan lokal</h3><p>Pemasok di sekitar wilayah dapat menjadi bagian dari rantai penyediaan bahan pangan untuk dapur.</p><small><CheckCircle2 size={12} /> Kemitraan sesuai wilayah layanan</small></article>
           </div>
 
           <div className="nutrition-panel">
-            <div className="nutrition-heading"><div><div className="eyebrow">PEDOMAN GIZI SEIMBANG</div><h2>Standar Komposisi "Isi Piringku MBG"</h2><p>Setiap porsi makanan yang disajikan memenuhi kebutuhan proporsional gizi seimbang.</p></div><span className="nutrition-label">Pedoman Gizi Seimbang</span></div>
+            <div className="nutrition-heading"><div><div className="eyebrow">INFORMASI MENU</div><h2>Komposisi dalam satu menu</h2><p>Komponen dan nilai gizi dapat dilihat pada rincian masing-masing menu.</p></div><span className="nutrition-label">Rincian menu</span></div>
             <div className="nutrition-content">
-              <div className="nutrition-plate"><div className="plate-symbol"><Soup size={25} /></div><strong>Makanan Pokok (35% Piring)</strong><p>Nasi putih, kentang, ubi, atau jagung sebagai sumber energi utama untuk aktivitas harian.</p></div>
-              <div className="nutrition-rules"><strong>STANDAR PENGOLAHAN & PENGAWASAN DI DAPUR:</strong><p><CheckCircle2 /> Bahan organik berkualitas dengan proses cuci higienis 3 tahap</p><p><CheckCircle2 /> Kadar glukosa seimbang untuk konsentrasi belajar stabil</p><p><CheckCircle2 /> Porsi kalori dihitung cermat oleh nutrisionis tersertifikat</p></div>
+              <div className="nutrition-plate"><div className="plate-symbol"><Soup size={25} /></div><strong>Komponen menu</strong><p>Menu dapat memuat makanan pokok, lauk, sayur, dan buah.</p></div>
+              <div className="nutrition-rules"><strong>RINCIAN YANG DAPAT DILIHAT:</strong><p><CheckCircle2 /> Nama dan deskripsi hidangan</p><p><CheckCircle2 /> Bahan atau kandungan gizi jika dicantumkan</p><p><CheckCircle2 /> Takaran saji jika tersedia pada data menu</p></div>
             </div>
           </div>
         </section>
 
         <section className="popular-section home-popular">
-          <div className="section-title-row"><div><div className="eyebrow">PILIHAN FAVORIT SISWA</div><h2>Menu Terpopuler Pekan Ini</h2><p>Sajian lezat dengan tingkat penerimaan siswa terbaik, kaya makro dan mikro untuk energi belajar penuh semangat.</p></div><Link to="/menu" className="text-link">Buka Katalog Lengkap <ArrowRight size={15} /></Link></div>
-          {loading ? <div className="menu-grid">{[1, 2, 3, 4].map((n) => <div className="skeleton-card" key={n}><div className="skeleton-image" /><div className="skeleton-line wide" /><div className="skeleton-line" /></div>)}</div> : popularMenus.length ? <div className="menu-grid home-menu-grid">{popularMenus.map((item, index) => <article className="menu-card" key={item.id ?? index}><div className="menu-card-image">{item.image_url || item.image ? <img src={item.image_url || item.image} alt={getMenuName(item)} loading="lazy" /> : <div className="image-placeholder"><Utensils size={34} /></div>}<span className="category-tag">{item.category || item.kategori || 'Menu MBG'}</span></div><div className="menu-card-body"><h3>{getMenuName(item)}</h3><p className="menu-description">{item.description || item.deskripsi || 'Pilihan hidangan bergizi untuk mendukung kebutuhan gizi harian.'}</p><div className="menu-card-bottom"><span>Menu bergizi</span><Link to="/menu" className="detail-link">Detail <ArrowRight size={13} /></Link></div></div></article>)}</div> : <div className="empty-popular">Menu terpopuler akan ditampilkan setelah data tersedia. <Link to="/menu">Lihat katalog menu</Link></div>}
+          <div className="section-title-row"><div><div className="eyebrow">DARI KATALOG</div><h2>Pilihan menu</h2><p>Beberapa menu yang tersedia. Buka katalog untuk melihat daftar lengkap.</p></div><Link to="/menu" className="text-link">Lihat semua menu <ArrowRight size={15} /></Link></div>
+          {loading ? <div className="menu-grid">{[1, 2, 3, 4].map((n) => <div className="skeleton-card" key={n}><div className="skeleton-image" /><div className="skeleton-line wide" /><div className="skeleton-line" /></div>)}</div> : popularMenus.length ? <div className="menu-grid home-menu-grid">{popularMenus.map((item, index) => <article className="menu-card" key={item.id ?? index}><div className="menu-card-image">{item.image_url || item.image ? <img src={item.image_url || item.image} alt={getMenuName(item)} loading="lazy" /> : <div className="image-placeholder"><Utensils size={34} /></div>}<span className="category-tag">{item.category || item.kategori || 'Menu MBG'}</span></div><div className="menu-card-body"><h3>{getMenuName(item)}</h3><p className="menu-description">{item.description || item.deskripsi || 'Belum ada deskripsi untuk menu ini.'}</p><div className="menu-card-bottom"><span>{item.calories ? `${item.calories} kkal` : 'Lihat rincian'}</span><Link to="/menu" className="detail-link">Detail <ArrowRight size={13} /></Link></div></div></article>)}</div> : <div className="empty-popular">Belum ada menu untuk ditampilkan. <Link to="/menu">Buka katalog menu</Link></div>}
         </section>
 
-        <section className="home-cta"><div><h2>Ingin Mengetahui Seluruh Pilihan Menu Dapur?</h2><p>Cari dan filter menu pilihanmu, mulai dari makanan pokok, sayuran hijau, dan buah-buahan segar.</p></div><Link to="/menu" className="primary-button">Jelajahi Katalog Menu <ArrowRight size={15} /></Link></section>
+        <section className="home-cta"><div><h2>Cari menu yang tersedia</h2><p>Gunakan pencarian dan kategori untuk menemukan menu.</p></div><Link to="/menu" className="primary-button">Buka katalog <ArrowRight size={15} /></Link></section>
       </main>
       <PublicFooter />
     </div>

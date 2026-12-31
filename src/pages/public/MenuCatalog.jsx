@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Utensils, Home, RotateCw, ChevronRight, Leaf, Apple } from 'lucide-react';
+import { Search, Utensils, Home, LogIn, RotateCw, ChevronRight, Leaf, Apple } from 'lucide-react';
+import { useAuth } from '../../context/useAuth';
 import { supabase } from '../../services/supabase';
 import './public.css';
-
-const categories = ['Semua', 'Makanan Pokok', 'Sayur', 'Buah'];
 
 function getValue(item, keys, fallback = '') {
   for (const key of keys) {
@@ -14,17 +13,18 @@ function getValue(item, keys, fallback = '') {
 }
 
 function getCategory(item) {
-  const value = String(getValue(item, ['category', 'kategori', 'product_category', 'jenis'], '')).toLowerCase();
+  const rawCategory = String(getValue(item, ['category', 'kategori', 'product_category', 'jenis'], '')).trim();
+  const value = rawCategory.toLowerCase();
   if (value.includes('buah') || value.includes('fruit')) return 'Buah';
   if (value.includes('sayur') || value.includes('vegetable')) return 'Sayur';
   if (value.includes('pokok') || value.includes('makanan') || value.includes('main')) return 'Makanan Pokok';
-  return 'Makanan Pokok';
+  return rawCategory || 'Lainnya';
 }
 
 function MenuCard({ item }) {
   const name = getValue(item, ['name', 'product_name', 'nama_menu', 'nama', 'title'], 'Menu MBG');
   const image = getValue(item, ['image_url', 'image', 'foto', 'photo_url'], '');
-  const description = getValue(item, ['description', 'deskripsi', 'detail'], 'Menu bergizi dengan bahan pilihan untuk mendukung kebutuhan gizi harian.');
+  const description = getValue(item, ['description', 'deskripsi', 'detail'], 'Belum ada deskripsi untuk menu ini.');
   const calories = getValue(item, ['calories', 'kalori', 'energy'], null);
   const protein = getValue(item, ['protein', 'protein_gram'], null);
   const weight = getValue(item, ['weight', 'berat', 'gram'], null);
@@ -42,8 +42,8 @@ function MenuCard({ item }) {
         <h3>{name}</h3>
         <p className="menu-description">{description}</p>
         <div className="menu-card-bottom">
-          <span>{protein !== null ? `Protein: ${protein}g` : 'Menu bergizi'}</span>
-          <span>{weight !== null ? `Berat: ${weight}g` : 'MBG'}</span>
+          <span>{protein !== null ? `Protein: ${protein}g` : category}</span>
+          {weight !== null && <span>Berat: {weight}g</span>}
           <button type="button" className="detail-link" onClick={() => window.alert(`${name}\n\n${description}`)}>Detail <ChevronRight size={13} /></button>
         </div>
       </div>
@@ -56,11 +56,13 @@ function MenuSkeleton() {
 }
 
 export default function MenuCatalog() {
+  const { user } = useAuth();
   const [menus, setMenus] = useState([]);
   const [category, setCategory] = useState('Semua');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const categories = useMemo(() => ['Semua', ...new Set(menus.map(getCategory))], [menus]);
 
   async function loadMenus() {
     setLoading(true);
@@ -115,23 +117,26 @@ export default function MenuCatalog() {
   }), [menus, search, category]);
 
   return (
-    <div className="public-page">
+    <div className="public-page catalog-page">
       <header className="public-header">
         <Link to="/" className="brand"><span className="brand-icon"><Utensils size={20} /></span><span><strong>SPPG<span>Indonesia</span></strong><small>PROGRAM MAKAN BERGIZI GRATIS</small></span></Link>
         <nav className="public-nav"><Link to="/"><Home size={15} /> Beranda</Link><Link className="active" to="/menu"><Utensils size={15} /> Katalog Menu</Link></nav>
-        <Link to="/" className="back-home"><Home size={14} /> Kembali ke Beranda</Link>
+        <Link to={user ? '/dashboard' : '/login'} className="back-home">
+          {user ? 'Dashboard' : 'Masuk'}
+          {user ? <ChevronRight size={14} /> : <LogIn size={14} />}
+        </Link>
       </header>
 
       <section className="catalog-intro">
         <div className="eyebrow"><Leaf size={13} /> KATALOG PANGAN BERGIZI</div>
         <h1>Katalog Menu MBG</h1>
-        <p>Jelajahi daftar makanan pokok bergizi, olahan sayuran kaya serat, dan buah-buahan segar<br className="desktop-break" /> berstandar gizi nasional untuk program Makan Bergizi Gratis.</p>
-        <button className="simulate-button" onClick={loadMenus} type="button"><RotateCw size={13} /> Simulasi Loading</button>
+        <p>Telusuri menu berdasarkan nama atau kategori. Informasi bahan dan gizi tersedia pada menu yang mencantumkannya.<br className="desktop-break" /> Gunakan pencarian untuk menemukan hidangan tertentu.</p>
+        <button className="simulate-button" onClick={loadMenus} type="button"><RotateCw size={13} /> Muat ulang menu</button>
       </section>
 
       <main className="catalog-main">
         <section className="filter-panel">
-          <label className="search-box"><Search size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari menu makanan, sayur, buah, atau bahan baku..." /></label>
+          <label className="search-box"><Search size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama atau deskripsi menu..." /></label>
           <div className="category-filter"><span>KATEGORI:</span>{categories.map((item) => <button type="button" key={item} onClick={() => setCategory(item)} className={category === item ? 'selected' : ''}>{item}</button>)}</div>
           {!loading && !error && <small className="result-count">Menampilkan {filteredMenus.length} menu</small>}
         </section>
@@ -145,5 +150,5 @@ export default function MenuCatalog() {
 }
 
 export function PublicFooter() {
-  return <footer className="public-footer"><div className="footer-grid"><div><div className="footer-brand"><span className="brand-icon"><Utensils size={19} /></span><strong>SPPG<span>Indonesia</span></strong></div><p>Platform layanan dapur dan katalog resmi Program Makan Bergizi Gratis (MBG). Memastikan setiap hidangan anak bangsa terpenuhi nilai gizi, halal, dan 100% higienis.</p><small>Cepat · Rapi · Terstandarisasi</small></div><div><h4>NAVIGASI HALAMAN</h4><Link to="/">Beranda</Link><Link to="/menu">Katalog Menu Lengkap</Link><Link to="/menu">Profil Dapur Gizi MBG</Link><Link to="/menu">Menu Terpopuler</Link></div><div><h4>STANDAR LAYANAN MBG</h4><p>Pedoman Gizi Seimbang & AKG Nasional</p><p>Distribusi Masak Segar Harian</p><p>Kemitraan Petani, Peternak, dan UMKM Lokal</p></div><div><h4>SATUAN PELAYANAN DAPUR</h4><p>Sentra Dapur Gizi Nasional SPPG Indonesia</p><p>Melayani koordinasi distribusi makanan bergizi bagi sekolah dasar, madrasah, dan penerima manfaat Program MBG.</p></div></div><div className="footer-bottom"><span>© 2025 - 2026 SPPGIndonesia. Program Makan Bergizi Gratis.</span><span>Pedoman Kebijakan Gizi · Standar Higienitas · Transparansi Publik</span></div></footer>;
+  return <footer className="public-footer"><div className="footer-grid"><div><div className="footer-brand"><span className="brand-icon"><Utensils size={19} /></span><strong>SPPG<span>Indonesia</span></strong></div><p>Informasi menu dan layanan Satuan Pelayanan Pemenuhan Gizi dalam Program Makan Bergizi Gratis.</p><small>Program Makan Bergizi Gratis</small></div><div><h4>NAVIGASI</h4><Link to="/">Beranda</Link><Link to="/menu">Katalog menu</Link><Link to="/#profil-dapur">Tentang layanan</Link></div><div><h4>INFORMASI MENU</h4><p>Nama dan deskripsi menu</p><p>Kategori hidangan</p><p>Informasi gizi jika tersedia</p></div><div><h4>LAYANAN SPPG</h4><p>Informasi layanan dapat berbeda di setiap wilayah.</p><p>Hubungi satuan pelayanan setempat untuk keterangan lebih lanjut.</p></div></div><div className="footer-bottom"><span>© 2026 SPPGIndonesia · Program Makan Bergizi Gratis</span><span>Informasi mengikuti data yang tersedia</span></div></footer>;
 }
