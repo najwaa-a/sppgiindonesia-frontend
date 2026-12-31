@@ -28,6 +28,12 @@ import { useToast } from '../../components/common/Toast';
 import PaymentModal from '../../components/pos/PaymentModal';
 import ReceiptModal from '../../components/pos/ReceiptModal';
 
+function createInvoiceNumber() {
+  const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const suffix = Math.floor(1000 + Math.random() * 9000);
+  return `INV-MBG-${date}-${suffix}`;
+}
+
 export default function POS() {
   const { addToast } = useToast();
 
@@ -57,7 +63,7 @@ export default function POS() {
       setProducts(updatedProducts);
 
       // 2. Build transaction record
-      const invoiceNo = `INV-MBG-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const invoiceNo = createInvoiceNumber();
       const newTransaction = {
         invoiceNo,
         timestamp: new Date().toISOString(),
@@ -97,23 +103,19 @@ export default function POS() {
   };
 
   // Cart Calculations (Subtotal, Diskon, Total Akhir)
-  const cartSummary = useMemo(() => {
-    const totalItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
-    const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const totalItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+  const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
-    // Subsidi MBG jika pemesan adalah Siswa Program MBG (opsional potongan atau diskon)
-    const discount = customerType === 'siswa' ? 0 : 0; // Porsi normal terstandar
-    const tax = 0; // PPN 0% untuk program pangan pemerintah
-    const finalTotal = Math.max(0, subtotal - discount + tax);
-
-    return {
-      totalItemsCount,
-      subtotal,
-      discount,
-      tax,
-      finalTotal
-    };
-  }, [cart, customerType]);
+  // Subsidi MBG jika pemesan adalah Siswa Program MBG (opsional potongan atau diskon)
+  const discount = customerType === 'siswa' ? 0 : 0; // Porsi normal terstandar
+  const tax = 0; // PPN 0% untuk program pangan pemerintah
+  const cartSummary = {
+    totalItemsCount,
+    subtotal,
+    discount,
+    tax,
+    finalTotal: Math.max(0, subtotal - discount + tax)
+  };
 
   // Cart Actions
   const addToCart = (product) => {
@@ -189,8 +191,6 @@ export default function POS() {
   // Load Data
   const loadKatalogData = async () => {
     try {
-      setLoading(true);
-      setError(null);
       const [prods, cats] = await Promise.all([
         getProducts(),
         getCategories()
@@ -205,8 +205,35 @@ export default function POS() {
     }
   };
 
+  const handleRetryLoadKatalog = () => {
+    setLoading(true);
+    setError(null);
+    void loadKatalogData();
+  };
+
   useEffect(() => {
-    loadKatalogData();
+    let active = true;
+    Promise.all([getProducts(), getCategories()])
+      .then(([prods, cats]) => {
+        if (!active) return;
+        setProducts(prods);
+        setCategories(cats);
+      })
+      .catch((err) => {
+        console.error('POS data load error:', err);
+        if (active) {
+          setError(err.message || 'Gagal memuat katalog kasir POS.');
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Category Icon Resolver
@@ -277,7 +304,7 @@ export default function POS() {
       {loading ? (
         <LoadingSkeleton message="Menyiapkan layar kasir cepat POS MBG..." />
       ) : error ? (
-        <ErrorAlert message={error} onRetry={loadKatalogData} />
+        <ErrorAlert message={error} onRetry={handleRetryLoadKatalog} />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Column: Menu Catalog (Cols 1-8) */}

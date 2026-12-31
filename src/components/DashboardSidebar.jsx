@@ -1,13 +1,21 @@
 import { NavLink, Link } from 'react-router-dom';
-import { LayoutDashboard, Receipt, ShoppingCart, PackagePlus, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, Receipt, ShoppingCart, PackagePlus, ArrowLeft, ShieldCheck, UserRound, Users, BookOpenCheck } from 'lucide-react';
+import { useAuth } from '../context/useAuth';
 
 export default function DashboardSidebar({ isOpen = true }) {
+  const { user } = useAuth();
   const menuItems = [
     { to: "/dashboard", label: "Dashboard (Beranda)", icon: LayoutDashboard, end: true },
     { to: "/dashboard/transactions", label: "Semua Penjualan", icon: Receipt },
     { to: "/dashboard/pos", label: "Kasir POS Cepat", icon: ShoppingCart },
     { to: "/dashboard/products", label: "Daftar Menu MBG", icon: PackagePlus },
+    { to: "/dashboard/profile", label: "Profil Pengguna", icon: UserRound },
+    { to: "/dashboard/assistant", label: "Panduan Sistem", icon: BookOpenCheck },
   ];
+  if (user?.role === 'ADMIN') {
+    menuItems.push({ to: "/dashboard/users", label: "Pengguna dan Role", icon: Users });
+  }
+  const initials = user?.name?.slice(0, 1).toUpperCase() || 'U';
 
   if (!isOpen) {
     return (
@@ -15,7 +23,7 @@ export default function DashboardSidebar({ isOpen = true }) {
         <div className="space-y-4">
           <div className="flex justify-center">
             <div className="w-8 h-8 rounded-full bg-[#1a2226] flex items-center justify-center text-white text-xs font-bold border border-slate-700">
-              N
+              {initials}
             </div>
           </div>
           <nav className="space-y-1">
@@ -57,13 +65,13 @@ export default function DashboardSidebar({ isOpen = true }) {
       <div>
         <div className="p-4 bg-[#1a2226] flex items-center space-x-3 border-b border-[#141a1d]">
           <div className="w-10 h-10 rounded-full bg-[#2c3b41] flex items-center justify-center text-white font-bold text-sm border-2 border-[#3c8dbc] shadow-xs">
-            N
+            {initials}
           </div>
           <div className="leading-tight">
-            <h4 className="text-white text-xs font-bold">Najwa</h4>
+            <h4 className="text-white text-xs font-bold">{user?.name}</h4>
             <div className="flex items-center space-x-1.5 mt-1">
               <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span className="text-[11px] text-slate-300">Online â€¢ Admin</span>
+              <span className="text-[11px] text-slate-300">Online · {user?.role}</span>
             </div>
           </div>
         </div>

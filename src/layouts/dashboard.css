@@ -1,0 +1,124 @@
+.dashboard-app {
+  --dash-ink: #26323b;
+  --dash-muted: #687681;
+  --dash-line: #d7dde2;
+  --dash-paper: #fff;
+  --dash-canvas: #ecf0f5;
+  --dash-blue: #3c8dbc;
+  min-height: 100vh;
+  background: var(--dash-canvas);
+  color: var(--dash-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.dashboard-app [class~="bg-[#ecf0f5]"] {
+  background-color: var(--dash-canvas) !important;
+}
+
+.dashboard-app [class~="bg-[#3c8dbc]"] {
+  background-color: var(--dash-blue) !important;
+}
+
+.dashboard-app [class~="bg-[#00c0ef]"] {
+  background-color: #00c0ef !important;
+}
+
+.dashboard-app [class~="bg-[#367fa9]"],
+.dashboard-app [class~="hover:bg-[#367fa9]"]:hover {
+  background-color: #367fa9 !important;
+}
+
+.dashboard-app [class~="bg-[#222d32]"] {
+  background-color: #222d32 !important;
+}
+
+.dashboard-app [class~="bg-[#1a2226]"] {
+  background-color: #1a2226 !important;
+}
+
+.dashboard-app [class~="bg-[#1e282c]"],
+.dashboard-app [class~="hover:bg-[#1e282c]"]:hover {
+  background-color: #1e282c !important;
+}
+
+.dashboard-app [class~="bg-[#00a65a]"] {
+  background-color: #00a65a !important;
+}
+
+.dashboard-app [class~="bg-[#008d4c]"],
+.dashboard-app [class~="hover:bg-[#008d4c]"]:hover {
+  background-color: #008d4c !important;
+}
+
+.dashboard-app [class~="bg-[#f39c12]"] {
+  background-color: #f39c12 !important;
+}
+
+.dashboard-app [class~="bg-[#dd4b39]"] {
+  background-color: #dd4b39 !important;
+}
+
+.dashboard-app [class~="text-[#3c8dbc]"] {
+  color: var(--dash-blue) !important;
+}
+
+.dashboard-app [class~="text-[#00c0ef]"] {
+  color: #00c0ef !important;
+}
+
+.dashboard-app [class~="border-[#3c8dbc]"],
+.dashboard-app [class~="border-t-[#3c8dbc]"] {
+  border-color: var(--dash-blue) !important;
+}
+
+.dashboard-app [class~="border-slate-200"],
+.dashboard-app [class~="border-slate-300"] {
+  border-color: var(--dash-line);
+}
+
+.dashboard-app [class~="bg-white"] {
+  background-color: var(--dash-paper);
+}
+
+.dashboard-app [class~="text-[#f39c12]"] {
+  color: #f39c12 !important;
+}
+
+.dashboard-app [class~="rounded"] {
+  border-radius: 6px;
+}
+
+.dashboard-app [class~="shadow-xs"],
+.dashboard-app [class~="shadow-md"] {
+  box-shadow: 0 1px 3px rgb(27 43 34 / 7%);
+}
+
+.dashboard-app header.h-\[50px\] {
+  background-color: var(--dash-blue) !important;
+  box-shadow: 0 1px 4px rgb(18 36 28 / 15%);
+}
+
+.dashboard-app .dashboard-title-band {
+  border-color: #367fa9;
+  background-color: var(--dash-blue);
+  color: #fff;
+}
+
+.dashboard-app .dashboard-title-band h1,
+.dashboard-app .dashboard-title-band h1 span,
+.dashboard-app .dashboard-title-band p,
+.dashboard-app .dashboard-title-band p span {
+  color: #fff;
+}
+
+.dashboard-app main input,
+.dashboard-app main select,
+.dashboard-app main textarea {
+  border-radius: 5px;
+}
+
+.dashboard-app main button:focus-visible,
+.dashboard-app main a:focus-visible {
+  outline: 2px solid var(--dash-blue);
+  outline-offset: 2px;
+}
